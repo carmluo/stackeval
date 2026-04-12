@@ -42,6 +42,7 @@ function Assistant({ apiKey }) {
   const [output, setOutput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
 
   const handleRun = async () => {
     const trimmed = input.trim();
@@ -75,6 +76,9 @@ function Assistant({ apiKey }) {
       }
 
       const data = await response.json();
+      if (!data.choices || data.choices.length === 0 || !data.choices[0].message) {
+        throw new Error('Unexpected response format from API');
+      }
       setOutput(data.choices[0].message.content);
     } catch (err) {
       setError(err.message);
@@ -91,7 +95,12 @@ function Assistant({ apiKey }) {
   };
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(output).catch(() => {});
+    navigator.clipboard.writeText(output).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }).catch(() => {
+      setError('Failed to copy to clipboard');
+    });
   };
 
   const handleModeChange = (newMode) => {
@@ -160,7 +169,7 @@ function Assistant({ apiKey }) {
               <label className="section-label">AI Response</label>
               {output && (
                 <button onClick={handleCopy} className="btn btn-ghost btn-sm">
-                  📋 Copy
+                  {copied ? '✅ Copied!' : '📋 Copy'}
                 </button>
               )}
             </div>

@@ -4,11 +4,10 @@ import './Chatbot.css';
 const SYSTEM_PROMPT = `You are a helpful, friendly AI chatbot. You answer questions clearly and concisely. You can help with coding, writing, analysis, brainstorming, and general knowledge questions.`;
 
 function Chatbot({ apiKey }) {
+  const makeMessage = (role, content) => ({ id: Date.now() + Math.random(), role, content });
+
   const [messages, setMessages] = useState([
-    {
-      role: 'assistant',
-      content: "Hi! I'm your AI Chatbot. Ask me anything — coding, writing, analysis, or any question you have. How can I help you today?",
-    },
+    makeMessage('assistant', "Hi! I'm your AI Chatbot. Ask me anything — coding, writing, analysis, or any question you have. How can I help you today?"),
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -24,7 +23,7 @@ function Chatbot({ apiKey }) {
     const trimmed = input.trim();
     if (!trimmed || loading) return;
 
-    const userMessage = { role: 'user', content: trimmed };
+    const userMessage = makeMessage('user', trimmed);
     const updatedMessages = [...messages, userMessage];
 
     setMessages(updatedMessages);
@@ -56,10 +55,10 @@ function Chatbot({ apiKey }) {
       }
 
       const data = await response.json();
-      const assistantMessage = {
-        role: 'assistant',
-        content: data.choices[0].message.content,
-      };
+      if (!data.choices || data.choices.length === 0 || !data.choices[0].message) {
+        throw new Error('Unexpected response format from API');
+      }
+      const assistantMessage = makeMessage('assistant', data.choices[0].message.content);
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (err) {
       setError(err.message);
@@ -77,10 +76,7 @@ function Chatbot({ apiKey }) {
 
   const handleClear = () => {
     setMessages([
-      {
-        role: 'assistant',
-        content: "Hi! I'm your AI Chatbot. Ask me anything — coding, writing, analysis, or any question you have. How can I help you today?",
-      },
+      makeMessage('assistant', "Hi! I'm your AI Chatbot. Ask me anything — coding, writing, analysis, or any question you have. How can I help you today?"),
     ]);
     setError('');
   };
@@ -101,8 +97,8 @@ function Chatbot({ apiKey }) {
       </div>
 
       <div className="messages-container">
-        {messages.map((msg, idx) => (
-          <div key={idx} className={`message message-${msg.role}`}>
+        {messages.map((msg) => (
+          <div key={msg.id} className={`message message-${msg.role}`}>
             <div className="message-avatar">
               {msg.role === 'assistant' ? '🤖' : '👤'}
             </div>
