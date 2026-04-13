@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/stackeval/static/css/main.c51ac308.css",
+    "main.js": "/stackeval/static/js/main.a3dabed9.js",
+    "index.html": "/stackeval/index.html",
+    "main.c51ac308.css.map": "/stackeval/static/css/main.c51ac308.css.map",
+    "main.a3dabed9.js.map": "/stackeval/static/js/main.a3dabed9.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.c51ac308.css",
+    "static/js/main.a3dabed9.js"
+  ]
+}
